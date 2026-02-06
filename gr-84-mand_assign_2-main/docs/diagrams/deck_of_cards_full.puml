@@ -1,0 +1,106 @@
+'@startuml deck_of_cards_full
+
+title Deck of Cards — Class Diagram
+skinparam classAttributeIconSize 0
+
+package "classes" {
+
+  interface GameParticipant {
+    + get_name()
+  }
+
+  enum CardRank {
+    ACE = 1
+    TWO = 2
+    ...
+    KING = 13
+  }
+
+  enum CardSuit {
+    SPADES = 'S'
+    HEARTS = 'H'
+    DIAMONDS = 'D'
+    CLUBS = 'C'
+  }
+
+  class Card {
+    - suit: CardSuit
+    - rank: CardRank
+    + __init__(suit, rank)
+    + get_suit(): CardSuit
+    + get_rank(): CardRank
+    + __str__(): str
+    + __eq__(other): bool
+    + __repr__(): int
+  }
+
+  class Deck {
+    - cards: List<Card>
+    + __init__()
+    + shuffle()
+    + __str__(): str
+  }
+
+  class Hand {
+    - cards: List<Card>
+    + __init__(cards)
+    + is_flush(): bool
+    + get_sum(): int
+    + get_hearts(): str
+    + has_spade_queen(): bool
+    + __str__(): str
+  }
+
+  interface CardDealer {
+    + deal_to_player(player, num_cards)
+  }
+
+  interface CardReceiver {
+    + receive_hand(hand)
+  }
+
+  class Dealer {
+    - _instance: Dealer (class)
+    - deck: Deck
+    - hand: Hand | None
+    - dealt_hands: List[(player, Hand)]
+    + __new__()
+    + __init__(deck, name)
+    + get_name(): str
+    + receive_hand(hand)
+    + deal_hand(n): Hand
+    + deal_to_player(player, num_cards=5): Hand
+    + shuffle_deck()
+  }
+
+  class Player {
+    - name: str
+    - chips: int
+    - hand: Hand | None
+    + __init__(name, chips=1000)
+    + get_name(): str
+    + receive_hand(hand)
+  }
+
+  ' relationships
+  Card *-- CardRank
+  Card *-- CardSuit
+
+  Deck "1" *-- "52..*" Card : contains
+  Hand "1" *-- "1..5" Card : contains
+  Deck ..> Card : uses
+
+  CardDealer <|-- Dealer
+  CardReceiver <|-- Dealer
+  CardReceiver <|-- Player
+  GameParticipant <|-- CardDealer
+  GameParticipant <|-- CardReceiver
+
+  Dealer o-- Deck : has
+  Dealer --> Hand : creates
+  Dealer "1" o-- "*" Hand : dealt_hands
+  Player o-- Hand : has
+
+}
+
+@enduml
